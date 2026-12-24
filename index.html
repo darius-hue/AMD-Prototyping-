@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMD Prototyping — 3D Printing &amp; Rapid Prototyping</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #131720;
+      --surface-2: #191f2b;
+      --text: #eef2f7;
+      --muted: #9aa6b8;
+      --accent: #38bdf8;
+      --accent-2: #0284c7;
+      --border: rgba(255, 255, 255, 0.1);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    .brand h1 {
+      font-size: 1.65rem;
+      letter-spacing: 0.02em;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .badge {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .summary-row.total {
+      border-bottom: none;
+      padding-top: 14px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061018;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .fallback {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .fallback a {
+      color: var(--accent);
+    }
+
+    .disclaimer {
+      margin-top: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .mesh-status {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--accent);
+      min-height: 1.2em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>AMD Prototyping</h1>
+        <p>3D Printing, Rapid Prototyping &amp; Custom Parts — South Africa</p>
+      </div>
+      <span class="badge">Instant Quote Engine</span>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Request a Quote</h2>
+        <p class="subtitle">Upload an STL file or enter dimensions to calculate an estimate.</p>
+
+        <form id="quoteForm">
+          <div class="field">
+            <label for="fileInput">3D Mesh File (.STL)</label>
+            <input type="file" id="fileInput" accept=".stl" />
+            <div class="mesh-status" id="meshStatus"></div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="material">Material</label>
+              <select id="material">
+                <option value="1.35" data-name="PLA+">PLA+</option>
+                <option value="1.65" data-name="PETG">PETG</option>
+                <option value="2.40" data-name="ASA / ABS">ASA / ABS</option>
+                <option value="3.10" data-name="TPU">TPU</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="quantity">Quantity</label>
+              <input type="number" id="quantity" min="1" value="1" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="volumeInput">Estimated Volume (cm³)</label>
+            <input type="number" id="volumeInput" min="1" step="0.1" value="50" />
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="customerName">Your Name</label>
+              <input type="text" id="customerName" required placeholder="Full name" />
+            </div>
+
+            <div class="field">
+              <label for="customerEmail">Your Email</label>
+              <input type="email" id="customerEmail" required placeholder="you@example.com" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="notes">Project Notes</label>
+            <textarea id="notes" rows="3" placeholder="Tolerances, finish, deadline, or delivery details..."></textarea>
+          </div>
+
+          <button type="submit" class="btn">Send Quote Request</button>
+          <p class="fallback">
+            Prefer direct email? <a id="directMailto" href="mailto:amdprototyping@gmail.com">amdprototyping@gmail.com</a>
+          </p>
+        </form>
+      </section>
+
+      <aside class="card">
+        <h2>Live Estimate</h2>
+        <p class="subtitle">20% Infill</p>
+
+        <div class="summary-row">
+          <span>Detected File</span>
+          <span id="summaryFile">None</span>
+        </div>
+        <div class="summary-row">
+          <span>Dimensions (mm)</span>
+          <span id="summaryDims">—</span>
+        </div>
+        <div class="summary-row">
+          <span>Volume</span>
+          <span id="summaryVol">50.0 cm³</span>
+        </div>
+        <div class="summary-row">
+          <span>Unit Estimate</span>
+          <span id="summaryUnit">R 0.00</span>
+        </div>
+        <div class="summary-row total">
+          <span>Estimated Total</span>
+          <span id="summaryTotal">R 0.00</span>
+        </div>
+
+        <p class="disclaimer">
+          Indicative estimate only. Final pricing is confirmed after geometry, orientation, and support review. Note: browser mailto links cannot attach local files automatically.
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("fileInput");
+    const meshStatus = document.getElementById("meshStatus");
+    const materialSelect = document.getElementById("material");
+    const quantityInput = document.getElementById("quantity");
+    const volumeInput = document.getElementById("volumeInput");
+    const quoteForm = document.getElementById("quoteForm");
+
+    const summaryFile = document.getElementById("summaryFile");
+    const summaryDims = document.getElementById("summaryDims");
+    const summaryVol = document.getElementById("summaryVol");
+    const summaryUnit = document.getElementById("summaryUnit");
+    const summaryTotal = document.getElementById("summaryTotal");
+
+    let currentDimsText = "—";
+    let currentFileName = "None";
+
+    function formatZAR(amount) {
+      return "R " + amount.toFixed(2);
+    }
+
+    function updateEstimate() {
+      const rate = parseFloat(materialSelect.value) || 1.35;
+      const qty = Math.max(1, parseInt(quantityInput.value, 10) || 1);
+      const vol = Math.max(0, parseFloat(volumeInput.value) || 0);
+
+      const setupFee = 45;
+      const unitPrice = vol > 0 ? setupFee + vol * rate : 0;
+      const totalPrice = unitPrice * qty;
+
+      summaryFile.textContent = currentFileName;
+      summaryDims.textContent = currentDimsText;
+      summaryVol.textContent = vol.toFixed(1) + " cm³";
+      summaryUnit.textContent = formatZAR(unitPrice);
+      summaryTotal.textContent = formatZAR(totalPrice);
+    }
+
+    function parseBinarySTL(buffer) {
+      if (buffer.byteLength < 84) return null;
+      const view = new DataView(buffer);
+      const triCount = view.getUint32(80, true);
+      const expectedSize = 84 + triCount * 50;
+      if (buffer.byteLength < expectedSize || triCount === 0) return null;
+
+      let minX = Infinity, minY = Infinity, minZ = Infinity;
+      let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+      let signedVolume6 = 0;
+
+      let offset = 84;
+      for (let i = 0; i < triCount; i++) {
+        const v = [];
+        for (let k = 0; k < 3; k++) {
+          const base = offset + 12 + k * 12;
+          const x = view.getFloat32(base, true);
+          const y = view.getFloat32(base + 4, true);
+          const z = view.getFloat32(base + 8, true);
+          v.push([x, y, z]);
+
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (z < minZ) minZ = z;
+          if (x > maxX) maxX = x;
+          if (y > maxY) maxY = y;
+          if (z > maxZ) maxZ = z;
+        }
+        const [a, b, c] = v;
+        signedVolume6 +=
+          a[0] * (b[1] * c[2] - b[2] * c[1]) -
+          b[0] * (a[1] * c[2] - a[2] * c[1]) +
+          c[0] * (a[1] * b[2] - a[2] * b[1]);
+        offset += 50;
+      }
+
+      const volumeCm3 = Math.abs(signedVolume6) / 6000;
+      const dims = [
+        (maxX - minX).toFixed(1),
+        (maxY - minY).toFixed(1),
+        (maxZ - minZ).toFixed(1)
+      ];
+      return { volumeCm3, dimsText: dims.join(" × ") + " mm" };
+    }
+
+    fileInput.addEventListener("change", async () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        currentFileName = "None";
+        currentDimsText = "—";
+        meshStatus.textContent = "";
+        updateEstimate();
+        return;
+      }
+
+      currentFileName = file.name;
+      meshStatus.textContent = "Reading mesh...";
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const parsed = parseBinarySTL(buffer);
+        if (parsed && parsed.volumeCm3 > 0) {
+          volumeInput.value = Math.max(0.5, parsed.volumeCm3).toFixed(1);
+          currentDimsText = parsed.dimsText;
+          meshStatus.textContent = `Parsed ${file.name} (${parsed.dimsText})`;
+        } else {
+          currentDimsText = "ASCII / Check manually";
+          meshStatus.textContent = `Loaded ${file.name} — enter volume manually if ASCII STL.`;
+        }
+      } catch (err) {
+        currentDimsText = "—";
+        meshStatus.textContent = "Could not parse STL automatically.";
+      }
+      updateEstimate();
+    });
+
+    [materialSelect, quantityInput, volumeInput].forEach((el) => {
+      el.addEventListener("input", updateEstimate);
+      el.addEventListener("change", updateEstimate);
+    });
+
+    quoteForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("customerName").value.trim();
+      const email = document.getElementById("customerEmail").value.trim();
+      const materialName = materialSelect.options[materialSelect.selectedIndex].dataset.name;
+      const qty = quantityInput.value;
+      const vol = volumeInput.value;
+      const notes = document.getElementById("notes").value.trim();
+
+      const subject = encodeURIComponent(`AMD Prototyping Quote Request — ${currentFileName}`);
+      const body = encodeURIComponent(
+        [
+          `Name: ${name}`,
+          `Email: ${email}`,
+          `File: ${currentFileName}`,
+          `Dimensions: ${currentDimsText}`,
+          `Material: ${materialName} (20% Infill)`,
+          `Quantity: ${qty}`,
+          `Estimated Volume: ${vol} cm³`,
+          `Estimated Total: ${summaryTotal.textContent}`,
+          `Notes: ${notes || "None"}`,
+          ``,
+          `(Please remember to attach ${currentFileName} if sending via email.)`
+        ].join("
+")
+      );
+
+      window.location.href = `mailto:amdprototyping@gmail.com?subject=${subject}&body=${body}`;
+    });
+
+    updateEstimate();
+  </script>
+</body>
+</html>
